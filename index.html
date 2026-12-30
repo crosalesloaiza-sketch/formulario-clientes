@@ -4,125 +4,136 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Control de Entregas — Jornadas y Combustible</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet" />
+
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-  <style>
-    :root {
-      --bg: #f4f6f8; --card: #fff; --text: #1f2937; --muted: #6b7280; --border: #e5e7eb;
-      --primary: #111827; --add: #16a34a; --add-hover: #15803d; --del: #dc2626; --del-hover: #b91c1c;
-      --accent: #4f46e5; --accent-soft: #eef2ff; --row-alt: #f9fafb; --active-row: #eef2ff; --calc-bg: #f1f5f9;
-    }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
-    .container { max-width: 1240px; margin: 0 auto; background: var(--card); border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.06); padding: 16px; }
-    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    .header-left { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
-    h1 { margin: 0; font-size: 1.25rem; color: var(--primary); }
-    .meta { font-size: .85rem; color: var(--muted); }
-    .nav-tabs, .btn-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 
-    .btn-tab, .btn-primary, .btn-secondary, .btn-mini, .btn-add-circle, .btn-close-jornada, .btn-del, .btn-link-map {
-      cursor: pointer; white-space: nowrap; font-family: inherit;
+  <style>
+    * { box-sizing: border-box; font-family: "Figtree", Arial, Helvetica, sans-serif; font-weight: 500; }
+    body { margin: 0; padding: 16px; background: #f4f6f0; color: #4a6b58; }
+    h1 { margin: 0; font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 1.4rem; color: #000000; }
+    .container { max-width: 1240px; margin: 0 auto; background: #ffffff; border: 1px solid #dfe7dc; border-radius: 8px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .header-left, .nav-tabs, .btn-row, .nav-links, .nav-links-cell, .client-draft-map,
+    .stop-chips, .stop-controls, .stops-summary, .map-search-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .stops-summary { flex-wrap: nowrap; }
+    .meta { font-size: .85rem; color: #4a6b58; }
+
+    button { cursor: pointer; font-family: inherit; white-space: nowrap; }
+    .btn-tab, .btn-secondary, .btn-primary, .btn-link-map {
+      border: 1px solid #b5c9bb; background: #e4ece6; color: #4a6b58; border-radius: 6px;
+      padding: 8px 12px; font-size: .88rem; text-decoration: none; display: inline-block;
     }
-    .btn-tab { border: 1px solid #cbd5e1; background: #fff; color: var(--primary); border-radius: 8px; padding: 8px 12px; font-size: .88rem; font-weight: 700; }
-    .btn-tab:hover, .btn-tab.active { background: var(--accent-soft); border-color: var(--accent); color: #3730a3; }
-    .btn-primary { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: .86rem; font-weight: 600; height: 38px; }
-    .btn-secondary { background: #fff; color: var(--primary); border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; font-size: .85rem; font-weight: 600; height: 38px; }
-    .btn-secondary:hover { background: #f1f5f9; }
-    .btn-mini { height: 38px; padding: 0 11px; border: none; border-radius: 6px; background: var(--accent); color: #fff; font-weight: 700; font-size: 1rem; }
-    .btn-close-jornada { background: var(--add); color: #fff; border: none; border-radius: 8px; padding: 8px 10px; font-size: .8rem; font-weight: 700; width: 100%; }
-    .btn-close-jornada:hover, .btn-add-circle:hover { background: var(--add-hover); }
-    .btn-add-circle { background: var(--add); color: #fff; border: none; border-radius: 999px; width: 34px; height: 34px; font-size: 1.25rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
-    .btn-del { background: var(--del); color: #fff; border: none; border-radius: 999px; width: 28px; height: 28px; font-size: 1.05rem; line-height: 1; flex-shrink: 0; }
-    .btn-del:hover { background: var(--del-hover); }
-    .btn-link-map { text-decoration: none; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; border-radius: 6px; padding: 6px 9px; font-size: .78rem; font-weight: 700; text-align: center; }
-    .btn-link-map:hover { background: var(--accent-soft); border-color: var(--accent); color: #3730a3; }
+    .btn-tab:hover, .btn-secondary:hover, .btn-link-map:hover { background: #d6e3d9; }
+    .btn-tab.active { background: #cfdfd3; border-color: #5a7d6a; color: #000000; }
+    .btn-primary { background: #cfdfd3; border-color: #5a7d6a; color: #000000; }
+    .btn-mini { height: 38px; padding: 0 11px; border: 1px solid #5a7d6a; border-radius: 6px; background: #cfdfd3; color: #4a6b58; font-size: 1rem; }
+    .btn-close-jornada { background: #cfdfd3; border: 1px solid #5a7d6a; color: #4a6b58; border-radius: 6px; padding: 8px 10px; font-size: .8rem; width: 100%; }
+    .btn-add-circle { background: #cfdfd3; border: 1px solid #5a7d6a; color: #4a6b58; border-radius: 50%; width: 34px; height: 34px; font-size: 1.25rem; line-height: 1; }
+    .btn-del { background: #f5c2c0; border: 1px solid #e09a97; color: #4a6b58; border-radius: 50%; width: 28px; height: 28px; font-size: 1.05rem; line-height: 1; }
+    .btn-link-map { font-size: .78rem; padding: 6px 9px; }
+    .btn-select-client { flex: 1; min-width: 0; height: 38px; padding: 0 10px; border: 2px solid #5a7d6a; border-radius: 6px; background: #ffffff; color: #4a6b58; font-size: 15px; text-align: left; overflow: hidden; text-overflow: ellipsis; }
 
     .tab-view { display: none; }
     .tab-view.active { display: block; }
-    .section-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; }
-    .panel-title { font-size: .92rem; font-weight: 700; color: var(--primary); margin: 0 0 10px; }
-    .fuel-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
-    .summary-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; }
-    .summary-label { font-size: .76rem; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
-    .summary-value { font-size: 1.08rem; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
-    .config-row, .backup-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
-    .backup-row { justify-content: space-between; align-items: center; }
-    .config-field { flex: 1; min-width: 210px; max-width: 300px; }
-    .config-field label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
 
-    .grid-wrapper { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; -webkit-overflow-scrolling: touch; }
+    .section-card { border: 1px solid #dfe7dc; border-radius: 8px; padding: 14px; }
+    .panel-title { font-size: .95rem; margin: 0 0 10px; color: #000000; }
+    .backup-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .fuel-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; margin-bottom: 0; }
+    .summary-card { background: #f4f6f0; border: 1px solid #cfdacb; border-radius: 8px; padding: 10px 12px; }
+    .summary-label { font-size: .76rem; color: #4a6b58; margin-bottom: 2px; }
+    .summary-value { font-size: 1.05rem; color: #000000; }
+
+    .grid-wrapper { overflow-x: auto; border: 1px solid #dfe7dc; border-radius: 6px; }
     table { width: 100%; border-collapse: collapse; table-layout: fixed; }
     .jornadas-table { min-width: 1090px; }
-    .fuel-table { min-width: 780px; }
+    .fuel-table { min-width: 920px; }
     .clients-table { min-width: 720px; }
-    thead th { background: var(--primary); color: #fff; font-size: .82rem; font-weight: 600; text-align: left; padding: 10px 8px; white-space: nowrap; }
-    tbody tr:nth-child(even):not(.active-row) { background: var(--row-alt); }
-    tbody td { padding: 8px; border-top: 1px solid var(--border); font-size: .88rem; vertical-align: middle; overflow-wrap: anywhere; }
-    tr.active-row { background: var(--active-row); }
-    tr.active-row td { border-top: 2px solid #c7d2fe; vertical-align: top; padding: 10px 8px; }
+    thead th { background: #e4ece6; color: #000000; font-size: .82rem; text-align: left; padding: 10px 8px; border-bottom: 1px solid #b5c9bb; white-space: nowrap; }
+    tbody td { padding: 8px; border-top: 1px solid #e6ebe3; font-size: .88rem; vertical-align: middle; overflow-wrap: anywhere; color: #4a6b58; }
+    tbody tr:nth-child(even) { background: #f8faf6; }
+    tr.active-row { background: #f0f4ef; }
+    tr.active-row td { vertical-align: top; padding: 10px 8px; }
     tr.jornada-row { cursor: pointer; }
-    tr.jornada-row:hover { background: #f3f4f6; }
+    tr.jornada-row:hover { background: #e4ece6; }
     th.num, td.num { text-align: right; }
     th.actions, td.actions { text-align: center; }
-    td.calc-cell { background: var(--calc-bg); color: #0f172a; font-weight: 700; font-variant-numeric: tabular-nums; }
-    td.calc-cell.warn { background: #fef2f2; color: #991b1b; }
-    .empty-note { text-align: center; color: var(--muted); font-style: italic; padding: 14px 8px; }
+    td.calc-cell { background: #eaf1ec; color: #4a6b58; }
+    td.calc-cell.warn { background: #f9d5d3; color: #4a6b58; }
+    .empty-note { text-align: center; color: #4a6b58; font-style: italic; padding: 14px 8px; }
 
-    .stops-summary { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .badge { background: #e2e8f0; color: #1e293b; border-radius: 999px; padding: 2px 8px; font-size: .76rem; font-weight: 700; white-space: nowrap; }
-    .stops-preview { color: var(--muted); font-size: .83rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 225px; }
+    .badge { background: #e4ece6; border: 1px solid #b5c9bb; border-radius: 10px; padding: 2px 8px; font-size: .76rem; white-space: nowrap; color: #4a6b58; }
+    .stops-preview { color: #4a6b58; font-size: .83rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 225px; }
     .stop-builder { display: flex; flex-direction: column; gap: 6px; }
-    .stop-controls { display: flex; gap: 6px; align-items: center; }
-    .stop-controls select, .stop-controls input { flex: 1; min-width: 0; }
-    .stop-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-    .stop-chip { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #a5b4fc; color: #1e1b4b; border-radius: 6px; padding: 4px 8px; font-size: .8rem; font-weight: 500; }
-    .stop-chip-nav { border: none; background: transparent; color: inherit; font: inherit; font-weight: 600; padding: 0; cursor: pointer; text-align: left; }
-    .stop-chip-nav.has-loc { color: #3730a3; text-decoration: underline; text-underline-offset: 2px; }
-    .stop-chip-nav.no-loc { color: var(--muted); cursor: default; }
-    .stop-chip-del { border: none; background: transparent; color: var(--del); font-weight: 700; cursor: pointer; padding: 0 2px; font-size: .95rem; line-height: 1; }
+    .stop-controls input { flex: 1; min-width: 0; }
+    .stop-chip { display: inline-flex; align-items: center; gap: 6px; background: #f0f4ef; border: 1px solid #b5c9bb; border-radius: 6px; padding: 4px 8px; font-size: .8rem; color: #4a6b58; }
+    .stop-chip-nav { border: none; background: transparent; font: inherit; padding: 0; text-align: left; color: #4a6b58; }
+    .stop-chip-nav.has-loc { text-decoration: underline; }
+    .stop-chip-nav.no-loc { color: #6b8576; cursor: default; }
+    .stop-chip-del { border: none; background: transparent; color: #4a6b58; padding: 0 2px; font-size: .95rem; line-height: 1; }
 
-    input[type="date"], input[type="text"], select {
-      width: 100%; height: 38px; padding: 0 8px; border: 1px solid #cbd5e1; border-radius: 6px;
-      font-size: 16px; background: #fff; color: var(--text);
+    input[type="date"], input[type="text"] {
+      width: 100%; height: 38px; min-height: 38px; max-height: 38px; padding: 0 8px;
+      border: 2px solid #5a7d6a; border-radius: 6px; font-size: 16px; line-height: 1.2;
+      background: #ffffff; color: #4a6b58;
     }
-    input[type="date"] { text-align: center; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; }
-    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(79,70,229,.15); }
+    input[type="date"] {
+      -webkit-appearance: none; appearance: none;
+      text-align: center; min-width: 0; max-width: 100%; font-size: 14px; padding: 0 6px;
+    }
+    input[type="date"]::-webkit-date-and-time-value { text-align: center; margin: 0; }
+    input[type="date"]::-webkit-datetime-edit { padding: 0; }
+    input[type="date"]::-webkit-calendar-picker-indicator { padding: 0; margin-left: 2px; }
+    input:focus { outline: none; border-color: #5a7d6a; box-shadow: 0 0 0 2px rgba(90, 125, 106, 0.18); }
 
-    .msg { margin-top: 10px; font-size: .85rem; min-height: 1.2em; color: var(--del); }
-    .msg.ok { color: var(--add-hover); }
+    .msg { margin-top: 10px; font-size: .85rem; min-height: 1.2em; color: #7a1f1f; }
+    .msg.ok { color: #3f6b52; }
 
-    dialog { border: none; border-radius: 12px; padding: 0; max-width: 560px; max-height: 85vh; overflow-y: auto; width: calc(100% - 24px); box-shadow: 0 12px 30px rgba(0,0,0,.22); }
-    dialog::backdrop { background: rgba(15,23,42,.45); }
-    .modal-body { padding: 16px; }
-    .modal-body h2 { margin: 0 0 6px; font-size: 1.05rem; }
-    .modal-meta { font-size: .83rem; color: var(--muted); margin-bottom: 12px; }
+    dialog { border: 1px solid #b5c9bb; border-radius: 8px; padding: 0; max-width: 560px; max-height: 85vh; overflow-y: auto; width: calc(100% - 24px); background: #ffffff; color: #4a6b58; }
+    dialog::backdrop { background: rgba(0,0,0,.25); }
+    #modal-selector-clientes { max-width: 460px; }
+    .modal-body, .selector-clientes-body { padding: 16px; }
+    .modal-body h2 { margin: 0 0 6px; font-size: 1.05rem; color: #000000; }
+    .modal-meta { font-size: .83rem; color: #4a6b58; margin-bottom: 12px; }
     .modal-stops { margin: 0 0 14px; padding-left: 20px; font-size: .9rem; }
     .modal-stops li { margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .modal-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .modal-actions-right { text-align: right; }
     .nav-choice-actions { display: flex; gap: 10px; margin-bottom: 12px; }
-    .nav-choice-actions a { flex: 1; padding: 12px; font-size: .92rem; text-align: center; }
-    .map-search-row { display: flex; gap: 8px; margin-bottom: 10px; }
-    #mapa-selector { height: 310px; width: 100%; border-radius: 10px; border: 1px solid #cbd5e1; margin-bottom: 10px; }
-    .nav-links { display: inline-flex; gap: 5px; }
-    .nav-links-cell { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-    .client-draft-map { display: flex; align-items: center; gap: 8px; }
-    .client-draft-coords { font-size: .8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-choice-actions a { flex: 1; padding: 12px; text-align: center; }
+    .map-search-row { margin-bottom: 10px; }
+    #mapa-selector { height: 310px; width: 100%; border: 1px solid #b5c9bb; border-radius: 6px; margin-bottom: 10px; }
+    .client-draft-coords { font-size: .8rem; color: #4a6b58; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .selector-clientes-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .selector-clientes-header h2 { margin: 0; font-size: 1.05rem; color: #000000; }
+    .selector-clientes-lista { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; max-height: 48vh; overflow-y: auto; }
+    .selector-cliente-item { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 13px 12px; border: 1px solid #cfdacb; border-radius: 6px; background: #ffffff; color: #4a6b58; font-size: .9rem; text-align: left; }
+    .selector-cliente-item:hover { background: #e4ece6; }
+    .selector-cliente-item small { color: #4a6b58; white-space: nowrap; }
+    .selector-clientes-empty { padding: 20px 10px; text-align: center; color: #4a6b58; font-size: .9rem; }
+    .selector-clientes-footer { margin-top: 14px; display: flex; justify-content: flex-end; }
   </style>
 </head>
+
 <body>
   <div class="container">
+
     <header>
       <div class="header-left">
         <h1 id="titulo-seccion">Control de Entregas</h1>
         <div class="meta" id="contador"></div>
       </div>
+
       <nav class="nav-tabs" role="tablist" aria-label="Secciones principales">
         <button type="button" class="btn-tab active" data-tab="jornadas" role="tab">Jornadas</button>
         <button type="button" class="btn-tab" data-tab="combustible" role="tab">Combustible</button>
         <button type="button" class="btn-tab" data-tab="clientes" role="tab">Clientes</button>
-        <button type="button" class="btn-tab" data-tab="config" role="tab">Configuración</button>
         <button type="button" class="btn-tab" data-tab="respaldo" role="tab">Respaldo</button>
       </nav>
     </header>
@@ -131,13 +142,23 @@
       <div class="grid-wrapper">
         <table class="jornadas-table">
           <colgroup>
-            <col style="width:142px"><col style="width:112px"><col style="width:330px"><col style="width:112px">
-            <col style="width:88px"><col style="width:118px"><col style="width:100px">
+            <col style="width:142px">
+            <col style="width:112px">
+            <col style="width:330px">
+            <col style="width:112px">
+            <col style="width:88px">
+            <col style="width:118px">
+            <col style="width:100px">
           </colgroup>
           <thead>
             <tr>
-              <th>Fecha</th><th class="num">Odo. inicial</th><th>Destinos (en orden de visita)</th>
-              <th class="num">Odo. final</th><th class="num">Km</th><th class="num">Costo</th><th class="actions">Acción</th>
+              <th>Fecha</th>
+              <th class="num">Odo. inicial</th>
+              <th>Destinos (en orden de visita)</th>
+              <th class="num">Odo. final</th>
+              <th class="num">Km</th>
+              <th class="num">Costo</th>
+              <th class="actions">Acción</th>
             </tr>
           </thead>
           <tbody id="jornadas-body"></tbody>
@@ -146,26 +167,49 @@
     </section>
 
     <section class="tab-view" id="view-combustible">
-      <div class="fuel-summary">
-        <div class="summary-card"><div class="summary-label">Km recorridos (mes)</div><div class="summary-value" id="sum-km">—</div></div>
-        <div class="summary-card"><div class="summary-label">Litros del mes</div><div class="summary-value" id="sum-litros">—</div></div>
-        <div class="summary-card"><div class="summary-label">Rendimiento (mes)</div><div class="summary-value" id="sum-kml">—</div></div>
-        <div class="summary-card"><div class="summary-label">Costo por km (mes)</div><div class="summary-value" id="sum-costokm">—</div></div>
-      </div>
       <div class="grid-wrapper">
         <table class="fuel-table">
           <colgroup>
-            <col style="width:145px"><col style="width:170px"><col style="width:135px">
-            <col style="width:140px"><col style="width:115px"><col style="width:90px">
+            <col style="width:135px">
+            <col style="width:145px">
+            <col style="width:145px">
+            <col style="width:135px">
+            <col style="width:130px">
+            <col style="width:115px">
+            <col style="width:90px">
           </colgroup>
           <thead>
             <tr>
-              <th>Fecha</th><th>Factura</th><th class="num">Odómetro</th>
-              <th class="num">Monto</th><th class="num">Litros</th><th class="actions">Acción</th>
+              <th>Fecha</th>
+              <th>Factura</th>
+              <th class="num">Precio/Litro</th>
+              <th class="num">Odómetro</th>
+              <th class="num">Monto</th>
+              <th class="num">Litros</th>
+              <th class="actions">Acción</th>
             </tr>
           </thead>
           <tbody id="combustible-body"></tbody>
         </table>
+      </div>
+
+      <div class="fuel-summary">
+        <div class="summary-card">
+          <div class="summary-label">Km recorridos (mes)</div>
+          <div class="summary-value" id="sum-km">—</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Litros del mes</div>
+          <div class="summary-value" id="sum-litros">—</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Rendimiento (mes)</div>
+          <div class="summary-value" id="sum-kml">—</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Costo por km (mes)</div>
+          <div class="summary-value" id="sum-costokm">—</div>
+        </div>
       </div>
     </section>
 
@@ -173,31 +217,21 @@
       <div class="grid-wrapper">
         <table class="clients-table">
           <colgroup>
-            <col style="width:290px"><col style="width:185px"><col style="width:215px"><col style="width:90px">
+            <col style="width:290px">
+            <col style="width:185px">
+            <col style="width:215px">
+            <col style="width:90px">
           </colgroup>
           <thead>
-            <tr><th>Cliente</th><th>Ubicación</th><th>Navegación</th><th class="actions">Acción</th></tr>
+            <tr>
+              <th>Cliente</th>
+              <th>Ubicación</th>
+              <th>Navegación</th>
+              <th class="actions">Acción</th>
+            </tr>
           </thead>
           <tbody id="clientes-body"></tbody>
         </table>
-      </div>
-    </section>
-
-    <section class="tab-view" id="view-config">
-      <div class="section-card">
-        <h2 class="panel-title">Configuración de costos</h2>
-        <div class="config-row">
-          <div class="config-field">
-            <label for="cfg-costo-km">Costo por kilómetro (₡)</label>
-            <input type="text" id="cfg-costo-km" inputmode="decimal" placeholder="0" />
-          </div>
-          <div class="config-field">
-            <label for="cfg-precio-litro">Valor por litro de combustible (₡)</label>
-            <input type="text" id="cfg-precio-litro" inputmode="decimal" placeholder="0" />
-          </div>
-          <button type="button" class="btn-primary" id="btn-guardar-config">Guardar configuración</button>
-        </div>
-        <div class="meta" id="cfg-resumen" style="margin-top:8px;"></div>
       </div>
     </section>
 
@@ -217,6 +251,26 @@
 
     <div class="msg" id="mensaje"></div>
   </div>
+
+  <dialog id="modal-selector-clientes">
+    <div class="selector-clientes-body">
+      <div class="selector-clientes-header">
+        <h2>Seleccionar destino</h2>
+        <button type="button" class="btn-del" data-close title="Cerrar">×</button>
+      </div>
+
+      <input type="text" id="buscar-cliente-selector"
+        placeholder="Buscar cliente o destino..." autocomplete="off" />
+
+      <div class="meta" style="margin-top:12px">CLIENTES REGISTRADOS</div>
+
+      <div class="selector-clientes-lista" id="lista-clientes-selector"></div>
+
+      <div class="selector-clientes-footer">
+        <button type="button" class="btn-secondary" data-close>Cancelar</button>
+      </div>
+    </div>
+  </dialog>
 
   <dialog id="modal-detalle">
     <div class="modal-body">
@@ -246,14 +300,19 @@
   <dialog id="modal-mapa">
     <div class="modal-body">
       <h2 id="mapa-titulo">Seleccionar ubicación del cliente</h2>
-      <div class="modal-meta">Busca un lugar, toca el mapa para mover el pin o usa tu ubicación actual.</div>
+      <div class="modal-meta">
+        Busca un lugar, toca el mapa para mover el pin o usa tu ubicación actual.
+      </div>
+
       <div class="map-search-row">
         <input type="text" id="mapa-buscar-input" placeholder="Buscar dirección, comercio o lugar..." />
         <button type="button" class="btn-secondary" id="btn-mapa-buscar">Buscar</button>
         <button type="button" class="btn-secondary" id="btn-mapa-gps" title="Usar ubicación actual">GPS</button>
       </div>
+
       <div id="mapa-selector"></div>
       <div class="msg" id="mapa-msg"></div>
+
       <div class="modal-footer">
         <span class="meta" id="mapa-coords-texto">Sin punto seleccionado</span>
         <div class="btn-row">
@@ -266,11 +325,11 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script>
-    /* ===================== Constantes ===================== */
 
-    const APP_VERSION = 6;
+  <script>
+    const APP_VERSION = 7;
     const LOCALE = "es-CR";
+
     const KEYS = {
       jornadas: "reparto_jornadas_v1",
       combustible: "reparto_combustible_v1",
@@ -278,50 +337,137 @@
       borrador: "reparto_borrador_v1",
       config: "reparto_config_v1"
     };
+
+    const KEY_PRECIO = "reparto_ultimo_precio_litro_v1";
+
     const TITULOS = {
       jornadas: "Control de Entregas",
       combustible: "Control de Combustible",
       clientes: "Clientes frecuentes",
-      config: "Configuración",
       respaldo: "Respaldo JSON"
     };
-
-    /* ===================== Utilidades ===================== */
 
     const $ = id => document.getElementById(id);
     const arr = v => (Array.isArray(v) ? v : []);
     const pad = n => String(n).padStart(2, "0");
-    const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
-    const mesActual = () => hoy().slice(0, 7);
-    const horaLocal = () => new Date().toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
-    const crearId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-    const esFecha = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
-    const fmtFecha = iso => iso.split("-").reverse().join("/");
-    const nombreMes = mes => { const [y, m] = mes.split("-"); return new Date(+y, +m - 1, 1).toLocaleDateString(LOCALE, { month: "long", year: "numeric" }); };
-    const colones = (n, dec = 0) => new Intl.NumberFormat(LOCALE, { style: "currency", currency: "CRC", maximumFractionDigits: dec }).format(Number(n) || 0);
-    const numTxt = (n, dec = 0) => Number(n).toLocaleString(LOCALE, { maximumFractionDigits: dec });
-    const plural = (n, uno, muchos) => `${n} ${n === 1 ? uno : muchos}`;
-    const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
-    const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, "es");
-    const aNumero = v => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN);
-    const noNegativo = (v, def = 0) => { const n = aNumero(v); return Number.isFinite(n) && n >= 0 ? n : def; };
-    const finito = v => { const n = aNumero(v); return Number.isFinite(n) ? n : null; };
-    const tieneCoords = o => !!o && typeof o.lat === "number" && typeof o.lng === "number";
 
-    /* "1500", "1500,5" y "1500.5" son válidos; "1.500" y "1,500" se leen como miles. Lo demás es NaN. */
+    const hoy = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    };
+
+    const mesActual = () => hoy().slice(0, 7);
+
+    const horaLocal = () =>
+      new Date().toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
+
+    const crearId = () =>
+      Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+    const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[c]);
+
+    const esFecha = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+
+    const fmtFecha = iso => iso.split("-").reverse().join("/");
+
+    const nombreMes = mes => {
+      const [y, m] = mes.split("-");
+      return new Date(+y, +m - 1, 1).toLocaleDateString(LOCALE, {
+        month: "long",
+        year: "numeric"
+      });
+    };
+
+    const colones = (n, dec = 0) =>
+      new Intl.NumberFormat(LOCALE, {
+        style: "currency",
+        currency: "CRC",
+        maximumFractionDigits: dec
+      }).format(Number(n) || 0);
+
+    const numTxt = (n, dec = 0) =>
+      Number(n).toLocaleString(LOCALE, { maximumFractionDigits: dec });
+
+    const plural = (n, uno, muchos) => `${n} ${n === 1 ? uno : muchos}`;
+
+    const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+    const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, "es");
+
+    // ——— Entrada numérica unificada ———
     function parseNumero(raw) {
       const s = String(raw ?? "").trim().replace(/\s+/g, "");
-      if (/^\d{1,3}([.,]\d{3})+$/.test(s)) return Number(s.replace(/[.,]/g, ""));
-      if (/^\d+([.,]\d+)?$/.test(s)) return Number(s.replace(",", "."));
+
+      if (/^\d{1,3}([.,]\d{3})+$/.test(s)) {
+        return Number(s.replace(/[.,]/g, ""));
+      }
+
+      if (/^\d+([.,]\d+)?$/.test(s)) {
+        return Number(s.replace(",", "."));
+      }
+
       return NaN;
     }
 
-    /* ===================== Normalización ===================== */
+    const aNumero = v => (typeof v === "number" ? v : parseNumero(v));
+
+    const noNegativo = (v, def = 0) => {
+      const n = aNumero(v);
+      return Number.isFinite(n) && n >= 0 ? n : def;
+    };
+
+    const finito = v => {
+      const n = aNumero(v);
+      return Number.isFinite(n) ? n : null;
+    };
+
+    const tieneCoords = o =>
+      !!o && typeof o.lat === "number" && typeof o.lng === "number";
+
+    // ——— Precio por litro (centralizado) ———
+    let ultimoPrecio = 0;
+
+    function precioDesdeCargas(cargas) {
+      if (!cargas?.length) return 0;
+      const orden = [...cargas].sort((a, b) =>
+        a.fecha.localeCompare(b.fecha) || a.odometro - b.odometro
+      );
+      return noNegativo(orden[orden.length - 1]?.precioLitro);
+    }
+
+    function leerUltimoPrecio() {
+      try {
+        const guardado = localStorage.getItem(KEY_PRECIO);
+        if (guardado !== null) return noNegativo(guardado);
+
+        const configAnterior = leer(KEYS.config, {});
+        const precioAnterior = noNegativo(configAnterior?.precioLitro);
+        if (precioAnterior > 0) {
+          guardarUltimoPrecio(precioAnterior);
+          return precioAnterior;
+        }
+        return 0;
+      } catch {
+        return 0;
+      }
+    }
+
+    function guardarUltimoPrecio(precio) {
+      const valor = noNegativo(precio);
+      try {
+        localStorage.setItem(KEY_PRECIO, String(valor));
+      } catch {
+        avisar("No se pudo guardar el último precio por litro.");
+      }
+      ultimoPrecio = valor;
+    }
 
     function normCliente(c) {
       const nombre = String(c?.nombre ?? "").trim();
       if (!nombre) return null;
+
       return {
         id: typeof c.id === "string" && c.id ? c.id : crearId(),
         nombre,
@@ -332,14 +478,21 @@
       };
     }
 
-    // Un destino solo es válido si apunta a un cliente que existe.
-    const normDestino = (d, ids) => (d && ids.has(d.clienteId) ? { clienteId: d.clienteId, hora: String(d.hora ?? "") } : null);
+    const normDestino = (d, ids) =>
+      (d && ids.has(d.clienteId)
+        ? { clienteId: d.clienteId, hora: String(d.hora ?? "") }
+        : null);
 
     function normJornada(j, ids) {
       if (!j || !esFecha(j.fecha)) return null;
-      const ini = aNumero(j.odoInicial), fin = aNumero(j.odoFinal);
+
+      const ini = aNumero(j.odoInicial);
+      const fin = aNumero(j.odoFinal);
       if (!Number.isFinite(ini) || !Number.isFinite(fin) || fin < ini) return null;
-      const km = fin - ini, costoKm = noNegativo(j.costoKm);
+
+      const km = fin - ini;
+      const costoKm = noNegativo(j.costoKm);
+
       return {
         id: String(j.id || crearId()),
         fecha: j.fecha,
@@ -354,62 +507,124 @@
 
     function normCarga(c) {
       if (!c || !esFecha(c.fecha)) return null;
-      const odometro = aNumero(c.odometro), monto = aNumero(c.monto);
-      if (!Number.isFinite(odometro) || !Number.isFinite(monto) || monto <= 0) return null;
+
+      const odometro = aNumero(c.odometro);
+      const monto = aNumero(c.monto);
+      if (!Number.isFinite(odometro) || !Number.isFinite(monto) || monto <= 0) {
+        return null;
+      }
+
       const precioLitro = noNegativo(c.precioLitro);
       let litros = aNumero(c.litros);
-      if (!Number.isFinite(litros)) litros = precioLitro > 0 ? monto / precioLitro : 0;
-      return { id: String(c.id || crearId()), fecha: c.fecha, factura: String(c.factura ?? ""), odometro, monto, precioLitro, litros };
+      if (!Number.isFinite(litros)) {
+        litros = precioLitro > 0 ? monto / precioLitro : 0;
+      }
+
+      return {
+        id: String(c.id || crearId()),
+        fecha: c.fecha,
+        factura: String(c.factura ?? ""),
+        odometro,
+        monto,
+        precioLitro,
+        litros
+      };
     }
 
-    // Un solo punto de entrada para cargar desde localStorage y desde un respaldo.
     function normalizar(d) {
-      const cfg = d.config && typeof d.config === "object" ? d.config : {};
       const b = d.borrador && typeof d.borrador === "object" ? d.borrador : {};
-      const clientes = arr(d.clientes).map(normCliente).filter(Boolean).sort(porNombre);
+
+      const clientes = arr(d.clientes)
+        .map(normCliente)
+        .filter(Boolean)
+        .sort(porNombre);
+
       const ids = new Set(clientes.map(c => c.id));
+
       return {
-        config: { costoKm: noNegativo(cfg.costoKm), precioLitro: noNegativo(cfg.precioLitro) },
         clientes,
-        jornadas: arr(d.jornadas).map(j => normJornada(j, ids)).filter(Boolean),
-        combustible: arr(d.combustible).map(normCarga).filter(Boolean),
+        jornadas: arr(d.jornadas)
+          .map(j => normJornada(j, ids))
+          .filter(Boolean),
+        combustible: arr(d.combustible)
+          .map(normCarga)
+          .filter(Boolean),
         borrador: {
           fecha: esFecha(b.fecha) ? b.fecha : hoy(),
           odoInicial: b.odoInicial ?? "",
           odoFinal: b.odoFinal ?? "",
-          destinos: arr(b.destinos).map(x => normDestino(x, ids)).filter(Boolean)
+          destinos: arr(b.destinos)
+            .map(x => normDestino(x, ids))
+            .filter(Boolean)
         }
       };
     }
 
-    /* ===================== Estado y almacenamiento ===================== */
-
     let state;
     let tab = "jornadas";
-    let ubicacionNueva = null;   // ubicación elegida para un cliente nuevo, aún sin guardar
-    let mapaClienteId = null;    // cliente que se está ubicando (null = cliente nuevo)
+    let ubicacionNueva = null;
+    let mapaClienteId = null;
     let mapa = null, marcador = null, seleccion = null;
     let tBorrador = null, tAviso = null;
 
     const activos = () => state.clientes.filter(c => !c.eliminado);
     const porId = id => state.clientes.find(c => c.id === id);
     const nombreCliente = id => porId(id)?.nombre ?? "(cliente sin nombre)";
-    const coordsDeDestino = d => { const c = porId(d.clienteId); return tieneCoords(c) ? c : null; };
-    const delMes = lista => lista.filter(x => x.fecha.startsWith(mesActual())).sort((a, b) => a.fecha.localeCompare(b.fecha));
-    const filasVacias = (n, texto) => `<tr><td colspan="${n}" class="empty-note">${texto}</td></tr>`;
+
+    const coordsDeDestino = d => {
+      const c = porId(d.clienteId);
+      return tieneCoords(c) ? c : null;
+    };
+
+    const delMes = lista =>
+      lista.filter(x => x.fecha.startsWith(mesActual()))
+        .sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+    const filasVacias = (n, texto) =>
+      `<tr><td colspan="${n}" class="empty-note">${texto}</td></tr>`;
+
     const nuevoCliente = (nombre, extra = {}) => ({
-      id: crearId(), nombre, lat: finito(extra.lat), lng: finito(extra.lng),
-      etiqueta: String(extra.etiqueta ?? ""), eliminado: false
+      id: crearId(),
+      nombre,
+      lat: finito(extra.lat),
+      lng: finito(extra.lng),
+      etiqueta: String(extra.etiqueta ?? ""),
+      eliminado: false
     });
 
-    const leer = (key, def) => { try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch { return def; } };
+    const leer = (key, def) => {
+      try {
+        return JSON.parse(localStorage.getItem(key)) ?? def;
+      } catch {
+        return def;
+      }
+    };
 
     function guardar(...claves) {
       try {
-        claves.forEach(k => localStorage.setItem(KEYS[k], JSON.stringify(state[k])));
+        claves.forEach(k => {
+          localStorage.setItem(KEYS[k], JSON.stringify(state[k]));
+        });
       } catch {
         avisar("No se pudo guardar en este navegador (almacenamiento lleno o bloqueado).");
       }
+    }
+
+    /** Guarda las claves indicadas y re-renderiza con mensaje opcional */
+    function guardarYRender(...args) {
+      let msg = "";
+      let ok = true;
+      const claves = [...args];
+
+      if (typeof claves[claves.length - 1] === "boolean") {
+        ok = claves.pop();
+      }
+      if (typeof claves[claves.length - 1] === "string") {
+        msg = claves.pop();
+      }
+
+      guardar(...claves);
+      render(msg, ok);
     }
 
     function guardarBorradorDiferido() {
@@ -421,37 +636,63 @@
       const el = $(id);
       el.textContent = texto;
       el.className = ok ? "msg ok" : "msg";
+
       if (id === "mensaje") {
         clearTimeout(tAviso);
-        tAviso = setTimeout(() => { el.textContent = ""; }, 3800);
+        tAviso = setTimeout(() => {
+          el.textContent = "";
+        }, 3800);
       }
     }
 
-    /* ===================== Cálculos ===================== */
-
     function metricasCombustible(cargas) {
-      const orden = [...cargas].sort((a, b) => (a.odometro - b.odometro) || a.fecha.localeCompare(b.fecha));
-      let litros = 0, monto = 0;
+      const orden = [...cargas].sort((a, b) =>
+        a.odometro - b.odometro || a.fecha.localeCompare(b.fecha)
+      );
+
+      if (orden.length < 2) {
+        return {
+          totalKm: 0,
+          litros: 0,
+          monto: 0,
+          kmPorLitro: null,
+          costoPorKm: null
+        };
+      }
+
+      let litros = 0;
+      let monto = 0;
+
       for (let i = 1; i < orden.length; i++) {
-        if (orden[i].odometro - orden[i - 1].odometro > 0) {
+        if (orden[i].odometro > orden[i - 1].odometro) {
           litros += orden[i].litros;
-          monto += orden[i].monto;
         }
       }
-      const km = orden.length >= 2 ? orden[orden.length - 1].odometro - orden[0].odometro : 0;
+
+      for (let i = 0; i < orden.length - 1; i++) {
+        monto += orden[i].monto;
+      }
+
+      const km = Math.max(0, orden[orden.length - 1].odometro - orden[0].odometro);
+
       return {
-        totalKm: Math.max(0, km),
+        totalKm: km,
         litros,
+        monto,
         kmPorLitro: km > 0 && litros > 0 ? km / litros : null,
         costoPorKm: km > 0 && monto > 0 ? monto / km : null
       };
     }
 
-    /* ===================== Navegación externa ===================== */
+    const urlWaze = (lat, lng) =>
+      `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`;
 
-    const urlWaze = (lat, lng) => `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`;
-    const urlGmaps = (lat, lng) => `https://maps.google.com/?q=${lat},${lng}`;
-    const linksNav = c => `<a class="btn-link-map" href="${urlWaze(c.lat, c.lng)}" target="_blank" rel="noopener">Waze</a><a class="btn-link-map" href="${urlGmaps(c.lat, c.lng)}" target="_blank" rel="noopener">GMaps</a>`;
+    const urlGmaps = (lat, lng) =>
+      `https://maps.google.com/?q=${lat},${lng}`;
+
+    const linksNav = c =>
+      `<a class="btn-link-map" href="${urlWaze(c.lat, c.lng)}" target="_blank" rel="noopener">Waze</a>
+       <a class="btn-link-map" href="${urlGmaps(c.lat, c.lng)}" target="_blank" rel="noopener">GMaps</a>`;
 
     function abrirNavegacion(nombre, c) {
       $("nav-titulo").textContent = nombre;
@@ -460,8 +701,6 @@
       $("nav-gmaps").href = urlGmaps(c.lat, c.lng);
       $("modal-navegar").showModal();
     }
-
-    /* ===================== Render ===================== */
 
     const contarMes = (lista, uno, muchos) => {
       const mes = mesActual();
@@ -473,7 +712,6 @@
       jornadas: () => contarMes(state.jornadas, "jornada", "jornadas"),
       combustible: () => contarMes(state.combustible, "carga", "cargas"),
       clientes: () => plural(activos().length, "cliente guardado", "clientes guardados"),
-      config: () => `Tarifa: ${colones(state.config.costoKm)}/km · Litro: ${colones(state.config.precioLitro, 1)}`,
       respaldo: () => "Copia de seguridad de tus datos"
     };
 
@@ -481,7 +719,6 @@
       jornadas: renderJornadas,
       combustible: renderCombustible,
       clientes: renderClientes,
-      config: renderConfig,
       respaldo: renderRespaldo
     };
 
@@ -493,28 +730,38 @@
 
     function setTab(t) {
       tab = t;
+
       document.querySelectorAll(".btn-tab").forEach(b => {
         const on = b.dataset.tab === t;
         b.classList.toggle("active", on);
         b.setAttribute("aria-selected", String(on));
       });
-      document.querySelectorAll(".tab-view").forEach(v => v.classList.toggle("active", v.id === `view-${t}`));
+
+      document.querySelectorAll(".tab-view").forEach(v => {
+        v.classList.toggle("active", v.id === `view-${t}`);
+      });
+
       $("titulo-seccion").textContent = TITULOS[t];
       render();
     }
 
-    /* ----- Jornadas ----- */
-
     function renderJornadas() {
       const lista = delMes(state.jornadas);
+
       $("jornadas-body").innerHTML =
-        (lista.length ? lista.map(filaJornada).join("") : filasVacias(7, "Sin jornadas cerradas en este mes.")) +
+        (lista.length
+          ? lista.map(filaJornada).join("")
+          : filasVacias(7, "Sin jornadas cerradas en este mes.")) +
         filaBorrador();
+
       actualizarPreviewKm();
     }
 
     function filaJornada(j) {
-      const preview = j.destinos.map(d => nombreCliente(d.clienteId)).join(" → ");
+      const preview = j.destinos
+        .map(d => nombreCliente(d.clienteId))
+        .join(" → ");
+
       return `
         <tr class="jornada-row" data-action="abrir-jornada" data-id="${esc(j.id)}">
           <td>${esc(fmtFecha(j.fecha))}</td>
@@ -529,74 +776,140 @@
           <td class="num calc-cell">${numTxt(j.km, 1)}</td>
           <td class="num calc-cell">${colones(j.costo)}</td>
           <td class="actions">
-            <button type="button" class="btn-del" data-action="del-jornada" data-id="${esc(j.id)}" title="Eliminar jornada">×</button>
+            <button type="button" class="btn-del" data-action="del-jornada"
+              data-id="${esc(j.id)}" title="Eliminar jornada">×</button>
           </td>
         </tr>`;
     }
 
     function filaBorrador() {
       const b = state.borrador;
-      const opciones = `<option value="">— Elegir cliente —</option>` + activos()
-        .map(c => `<option value="${esc(c.id)}">${esc(c.nombre)}${tieneCoords(c) ? " 📍" : ""}</option>`)
-        .join("");
+
       const chips = b.destinos.map((d, i) => {
         const ok = !!coordsDeDestino(d);
         return `
           <span class="stop-chip">
-            <button type="button" class="stop-chip-nav ${ok ? "has-loc" : "no-loc"}" data-action="nav-destino" data-idx="${i}"
-              title="${ok ? "Abrir navegación" : "Sin ubicación guardada"}">${i + 1}. ${esc(nombreCliente(d.clienteId))}${d.hora ? ` (${esc(d.hora)})` : ""}</button>
-            <button type="button" class="stop-chip-del" data-action="quitar-destino" data-idx="${i}" title="Quitar">×</button>
+            <button type="button" class="stop-chip-nav ${ok ? "has-loc" : "no-loc"}"
+              data-action="nav-destino" data-idx="${i}"
+              title="${ok ? "Abrir navegación" : "Sin ubicación guardada"}">
+              ${i + 1}. ${esc(nombreCliente(d.clienteId))}${d.hora ? ` (${esc(d.hora)})` : ""}
+            </button>
+            <button type="button" class="stop-chip-del" data-action="quitar-destino"
+              data-idx="${i}" title="Quitar">×</button>
           </span>`;
       }).join("");
 
       return `
         <tr class="active-row">
-          <td><input type="date" data-field="fecha" value="${esc(b.fecha)}" /></td>
-          <td><input type="text" data-field="odoInicial" value="${esc(b.odoInicial)}" placeholder="Inicial" inputmode="decimal" /></td>
+          <td>
+            <input type="date" data-field="fecha" value="${esc(b.fecha)}" />
+          </td>
+          <td>
+            <input type="text" data-field="odoInicial" value="${esc(b.odoInicial)}"
+              placeholder="Inicial" inputmode="decimal" />
+          </td>
           <td>
             <div class="stop-builder">
               <div class="stop-controls">
-                <select id="sel-cliente">${opciones}</select>
+                <button type="button" class="btn-select-client" id="btn-selector-cliente"
+                  data-action="abrir-selector-clientes">
+                  — Elegir cliente —
+                </button>
                 <input type="text" id="in-destino-extra" placeholder="O escribir uno nuevo..." />
-                <button type="button" class="btn-mini" data-action="add-destino" title="Agregar destino">+</button>
+                <button type="button" class="btn-mini" data-action="add-destino"
+                  title="Agregar cliente nuevo">+</button>
               </div>
               <div class="stop-chips">${chips}</div>
             </div>
           </td>
-          <td><input type="text" data-field="odoFinal" value="${esc(b.odoFinal)}" placeholder="Final" inputmode="decimal" /></td>
+          <td>
+            <input type="text" data-field="odoFinal" value="${esc(b.odoFinal)}"
+              placeholder="Final" inputmode="decimal" />
+          </td>
           <td class="num calc-cell" id="draft-km">—</td>
           <td class="num calc-cell" id="draft-costo">—</td>
           <td class="actions">
-            <button type="button" class="btn-close-jornada" data-action="cerrar-jornada">Cerrar jornada</button>
+            <button type="button" class="btn-close-jornada" data-action="cerrar-jornada">
+              Cerrar jornada
+            </button>
           </td>
         </tr>`;
     }
 
     function actualizarPreviewKm() {
-      const kmEl = $("draft-km"), costoEl = $("draft-costo");
+      const kmEl = $("draft-km");
+      const costoEl = $("draft-costo");
       if (!kmEl) return;
-      const ini = parseNumero(state.borrador.odoInicial), fin = parseNumero(state.borrador.odoFinal);
+
+      const ini = parseNumero(state.borrador.odoInicial);
+      const fin = parseNumero(state.borrador.odoFinal);
       const ok = Number.isFinite(ini) && Number.isFinite(fin);
       const km = ok ? fin - ini : 0;
+
+      const m = metricasCombustible(delMes(state.combustible));
+      const costoKm = m.costoPorKm;
+
       kmEl.textContent = ok ? numTxt(km, 1) : "—";
-      costoEl.textContent = ok ? colones(km * state.config.costoKm) : "—";
+      costoEl.textContent = ok && costoKm !== null ? colones(km * costoKm) : "—";
       kmEl.classList.toggle("warn", ok && km < 0);
       costoEl.classList.toggle("warn", ok && km < 0);
     }
 
-    /* ----- Combustible ----- */
+    function abrirSelectorClientes() {
+      $("buscar-cliente-selector").value = "";
+      renderListaClientesSelector();
+      $("modal-selector-clientes").showModal();
+      setTimeout(() => $("buscar-cliente-selector").focus(), 100);
+    }
+
+    function renderListaClientesSelector() {
+      const busqueda = $("buscar-cliente-selector").value
+        .trim()
+        .toLocaleLowerCase("es");
+
+      const lista = activos()
+        .filter(c => c.nombre.toLocaleLowerCase("es").includes(busqueda))
+        .sort(porNombre);
+
+      $("lista-clientes-selector").innerHTML = lista.length
+        ? lista.map(c => `
+            <button type="button"
+              class="selector-cliente-item"
+              data-action="seleccionar-cliente"
+              data-id="${esc(c.id)}">
+              <span>${esc(c.nombre)}</span>
+              <small>${tieneCoords(c) ? "📍 Con ubicación" : "Sin mapa"}</small>
+            </button>
+          `).join("")
+        : `<div class="selector-clientes-empty">No se encontraron clientes.</div>`;
+    }
+
+    function seleccionarCliente(id) {
+      const cliente = activos().find(c => c.id === id);
+      if (!cliente) return;
+      $("modal-selector-clientes").close();
+      agregarDestinoDe(cliente.id);
+    }
 
     function renderCombustible() {
       const lista = delMes(state.combustible);
       const m = metricasCombustible(lista);
-      $("sum-km").textContent = m.totalKm > 0 ? `${numTxt(m.totalKm, 1)} km` : "—";
-      $("sum-litros").textContent = m.litros > 0 ? `${numTxt(m.litros, 3)} L` : "—";
-      $("sum-kml").textContent = m.kmPorLitro !== null ? `${numTxt(m.kmPorLitro, 2)} km/L` : "—";
-      $("sum-costokm").textContent = m.costoPorKm !== null ? `${colones(m.costoPorKm, 1)}/km` : "—";
+
+      $("sum-km").textContent =
+        m.totalKm > 0 ? `${numTxt(m.totalKm, 1)} km` : "—";
+      $("sum-litros").textContent =
+        m.litros > 0 ? `${numTxt(m.litros, 3)} L` : "—";
+      $("sum-kml").textContent =
+        m.kmPorLitro !== null ? `${numTxt(m.kmPorLitro, 2)} km/L` : "—";
+      $("sum-costokm").textContent =
+        m.costoPorKm !== null ? `${colones(m.costoPorKm, 1)}/km` : "—";
 
       $("combustible-body").innerHTML =
-        (lista.length ? lista.map(filaCarga).join("") : filasVacias(6, "Sin cargas de combustible en este mes.")) +
+        (lista.length
+          ? lista.map(filaCarga).join("")
+          : filasVacias(7, "Sin cargas de combustible en este mes.")) +
         filaNuevaCarga();
+
       actualizarPreviewLitros();
     }
 
@@ -605,11 +918,13 @@
         <tr>
           <td>${esc(fmtFecha(c.fecha))}</td>
           <td>${esc(c.factura)}</td>
+          <td class="num">${colones(c.precioLitro, 2)}</td>
           <td class="num">${numTxt(c.odometro, 1)}</td>
           <td class="num">${colones(c.monto)}</td>
           <td class="num calc-cell">${numTxt(c.litros, 3)}</td>
           <td class="actions">
-            <button type="button" class="btn-del" data-action="del-carga" data-id="${esc(c.id)}" title="Eliminar carga">×</button>
+            <button type="button" class="btn-del" data-action="del-carga"
+              data-id="${esc(c.id)}" title="Eliminar carga">×</button>
           </td>
         </tr>`;
     }
@@ -617,13 +932,26 @@
     function filaNuevaCarga() {
       return `
         <tr class="active-row">
-          <td><input type="date" id="fuel-fecha" value="${hoy()}" /></td>
-          <td><input type="text" id="fuel-factura" placeholder="N° factura" /></td>
-          <td><input type="text" id="fuel-odometro" placeholder="Odómetro" inputmode="decimal" /></td>
-          <td><input type="text" id="fuel-monto" placeholder="₡ 0" inputmode="decimal" /></td>
+          <td>
+            <input type="date" id="fuel-fecha" value="${hoy()}" />
+          </td>
+          <td>
+            <input type="text" id="fuel-factura" placeholder="N° factura" />
+          </td>
+          <td>
+            <input type="text" id="fuel-precio" placeholder="₡ Precio/L"
+              inputmode="decimal" value="${ultimoPrecio > 0 ? esc(ultimoPrecio) : ""}" />
+          </td>
+          <td>
+            <input type="text" id="fuel-odometro" placeholder="Odómetro" inputmode="decimal" />
+          </td>
+          <td>
+            <input type="text" id="fuel-monto" placeholder="₡ 0" inputmode="decimal" />
+          </td>
           <td class="num calc-cell" id="fuel-litros-preview">—</td>
           <td class="actions">
-            <button type="button" class="btn-add-circle" data-action="add-carga" title="Agregar carga">+</button>
+            <button type="button" class="btn-add-circle" data-action="add-carga"
+              title="Agregar carga">+</button>
           </td>
         </tr>`;
     }
@@ -631,13 +959,21 @@
     function actualizarPreviewLitros() {
       const el = $("fuel-litros-preview");
       if (!el) return;
-      const monto = parseNumero($("fuel-monto").value), precio = state.config.precioLitro;
-      el.textContent = Number.isFinite(monto) && monto > 0 && precio > 0 ? numTxt(monto / precio, 3) : "—";
+
+      const monto = parseNumero($("fuel-monto").value);
+      const precio = parseNumero($("fuel-precio").value);
+
+      el.textContent =
+        Number.isFinite(monto) && monto > 0 &&
+        Number.isFinite(precio) && precio > 0
+          ? numTxt(monto / precio, 3)
+          : "—";
     }
 
-    /* ----- Clientes ----- */
-
-    const textoCoords = c => (tieneCoords(c) ? `${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}` : "Sin mapa");
+    const textoCoords = c =>
+      (tieneCoords(c)
+        ? `${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}`
+        : "Sin mapa");
 
     function renderClientes() {
       const filas = activos().map(c => `
@@ -646,201 +982,293 @@
           <td class="calc-cell">${textoCoords(c)}</td>
           <td>
             <div class="nav-links-cell">
-              <button type="button" class="btn-link-map" data-action="mapa-cliente" data-id="${esc(c.id)}" title="Elegir o cambiar ubicación en mapa">Mapa</button>
+              <button type="button" class="btn-link-map" data-action="mapa-cliente"
+                data-id="${esc(c.id)}" title="Elegir o cambiar ubicación en mapa">
+                Mapa
+              </button>
               ${tieneCoords(c) ? linksNav(c) : ""}
             </div>
           </td>
           <td class="actions">
-            <button type="button" class="btn-del" data-action="del-cliente" data-id="${esc(c.id)}" title="Eliminar cliente">×</button>
+            <button type="button" class="btn-del" data-action="del-cliente"
+              data-id="${esc(c.id)}" title="Eliminar cliente">×</button>
           </td>
         </tr>`).join("") || filasVacias(4, "Sin clientes guardados.");
 
       $("clientes-body").innerHTML = filas + `
         <tr class="active-row">
-          <td><input type="text" id="nuevo-cliente-input" placeholder="Nombre del cliente (ej. Ferretería Central)..." /></td>
+          <td>
+            <input type="text" id="nuevo-cliente-input"
+              placeholder="Nombre del cliente (ej. Ferretería Central)..." />
+          </td>
           <td>
             <div class="client-draft-map">
               <button type="button" class="btn-secondary" data-action="mapa-nuevo">Mapa</button>
-              <span class="client-draft-coords" id="client-draft-coords">${ubicacionNueva ? textoCoords(ubicacionNueva) : "Sin mapa"}</span>
+              <span class="client-draft-coords" id="client-draft-coords">
+                ${ubicacionNueva ? textoCoords(ubicacionNueva) : "Sin mapa"}
+              </span>
             </div>
           </td>
           <td class="meta">Se guarda con la ubicación elegida</td>
           <td class="actions">
-            <button type="button" class="btn-add-circle" data-action="add-cliente" title="Guardar cliente">+</button>
+            <button type="button" class="btn-add-circle" data-action="add-cliente"
+              title="Guardar cliente">+</button>
           </td>
         </tr>`;
-    }
-
-    /* ----- Configuración y respaldo ----- */
-
-    function renderConfig() {
-      $("cfg-costo-km").value = state.config.costoKm;
-      $("cfg-precio-litro").value = state.config.precioLitro;
-      $("cfg-resumen").textContent =
-        `Tarifa: ${colones(state.config.costoKm)} / km · Combustible: ${colones(state.config.precioLitro, 1)} / L`;
     }
 
     function renderRespaldo() {
       $("version-app").textContent = `Versión ${APP_VERSION}`;
       $("resumen-storage").textContent =
-        `${plural(state.jornadas.length, "jornada", "jornadas")} · ${plural(state.combustible.length, "carga", "cargas")} · ` +
-        `${plural(activos().length, "cliente", "clientes")} · tarifa: ${colones(state.config.costoKm)}/km · litro: ${colones(state.config.precioLitro, 1)}`;
+        `${plural(state.jornadas.length, "jornada", "jornadas")} · ` +
+        `${plural(state.combustible.length, "carga", "cargas")} · ` +
+        `${plural(activos().length, "cliente", "clientes")} · ` +
+        `último precio: ${ultimoPrecio > 0 ? colones(ultimoPrecio, 2) + " / L" : "Sin registrar"}`;
     }
 
-    /* ===================== Acciones: jornadas ===================== */
+    function agregarDestinoDe(clienteId) {
+      const cliente = porId(clienteId);
+      if (!cliente || cliente.eliminado) {
+        return avisar("Selecciona un cliente válido.");
+      }
+
+      state.borrador.destinos.push({
+        clienteId,
+        hora: horaLocal()
+      });
+
+      guardarYRender("borrador", `Destino agregado: ${cliente.nombre}`, true);
+    }
 
     function agregarDestino() {
       const extra = $("in-destino-extra").value.trim();
-      let clienteId = $("sel-cliente").value;
-
-      if (extra) {
-        let c = activos().find(x => sameName(x.nombre, extra));
-        if (!c) {
-          c = nuevoCliente(extra);
-          state.clientes.push(c);
-          state.clientes.sort(porNombre);
-          guardar("clientes");
-        }
-        clienteId = c.id;
+      if (!extra) {
+        return avisar("Escribe el nombre del nuevo cliente.");
       }
 
-      if (!porId(clienteId)) return avisar("Selecciona un cliente o escribe un destino nuevo.");
-      state.borrador.destinos.push({ clienteId, hora: horaLocal() });
-      guardar("borrador");
-      render(`Destino agregado: ${nombreCliente(clienteId)}`, true);
+      let c = activos().find(x => sameName(x.nombre, extra));
+      if (!c) {
+        c = nuevoCliente(extra);
+        state.clientes.push(c);
+        state.clientes.sort(porNombre);
+        guardar("clientes");
+      }
+
+      agregarDestinoDe(c.id);
     }
 
     function quitarDestino(idx) {
       state.borrador.destinos.splice(idx, 1);
-      guardar("borrador");
-      render();
+      guardarYRender("borrador");
     }
 
     function navDestino(idx) {
       const d = state.borrador.destinos[idx];
       if (!d) return;
+
       const c = coordsDeDestino(d);
-      if (!c) return avisar(`"${nombreCliente(d.clienteId)}" no tiene ubicación guardada en Clientes.`);
+      if (!c) {
+        return avisar(`"${nombreCliente(d.clienteId)}" no tiene ubicación guardada en Clientes.`);
+      }
+
       abrirNavegacion(nombreCliente(d.clienteId), c);
     }
 
     function cerrarJornada() {
       const b = state.borrador;
-      const ini = parseNumero(b.odoInicial), fin = parseNumero(b.odoFinal);
-      if (!esFecha(b.fecha)) return avisar("Selecciona una fecha para la jornada.");
-      if (!Number.isFinite(ini) || ini < 0) return avisar("Ingresa un odómetro inicial válido (solo números).");
-      if (!Number.isFinite(fin) || fin < ini) return avisar("El odómetro final debe ser un número mayor o igual al inicial.");
-      if (!b.destinos.length) return avisar("Agrega al menos un destino antes de cerrar la jornada.");
+      const ini = parseNumero(b.odoInicial);
+      const fin = parseNumero(b.odoFinal);
 
-      const km = fin - ini, costoKm = state.config.costoKm;
+      if (!esFecha(b.fecha)) {
+        return avisar("Selecciona una fecha para la jornada.");
+      }
+      if (!Number.isFinite(ini) || ini < 0) {
+        return avisar("Ingresa un odómetro inicial válido (solo números).");
+      }
+      if (!Number.isFinite(fin) || fin < ini) {
+        return avisar("El odómetro final debe ser un número mayor o igual al inicial.");
+      }
+      if (!b.destinos.length) {
+        return avisar("Agrega al menos un destino antes de cerrar la jornada.");
+      }
+
+      const km = fin - ini;
+      const m = metricasCombustible(delMes(state.combustible));
+      const costoKm = m.costoPorKm ?? 0;
+
       state.jornadas.push({
-        id: crearId(), fecha: b.fecha, odoInicial: ini, odoFinal: fin,
-        km, costoKm, costo: km * costoKm,
+        id: crearId(),
+        fecha: b.fecha,
+        odoInicial: ini,
+        odoFinal: fin,
+        km,
+        costoKm,
+        costo: km * costoKm,
         destinos: b.destinos.map(d => ({ ...d }))
       });
-      state.borrador = { fecha: hoy(), odoInicial: fin, odoFinal: "", destinos: [] };
-      guardar("jornadas", "borrador");
-      render("Jornada cerrada y guardada.", true);
+
+      state.borrador = {
+        fecha: hoy(),
+        odoInicial: fin,
+        odoFinal: "",
+        destinos: []
+      };
+
+      guardarYRender("jornadas", "borrador", "Jornada cerrada y guardada.", true);
     }
 
     function abrirDetalle(id) {
       const j = state.jornadas.find(x => x.id === id);
       if (!j) return;
+
       $("modal-titulo").textContent = `Jornada ${fmtFecha(j.fecha)}`;
       $("modal-meta").textContent =
         `Odómetro: ${numTxt(j.odoInicial)} → ${numTxt(j.odoFinal)} km (${numTxt(j.km, 1)} km) · ` +
         `Costo: ${colones(j.costo)} · ${plural(j.destinos.length, "destino", "destinos")}`;
+
       $("modal-stops").innerHTML = j.destinos.map(d => {
         const c = coordsDeDestino(d);
-        return `<li><span>${esc(nombreCliente(d.clienteId))}${d.hora ? ` (${esc(d.hora)})` : ""}</span>${c ? `<span class="nav-links">${linksNav(c)}</span>` : ""}</li>`;
+        return `
+          <li>
+            <span>${esc(nombreCliente(d.clienteId))}${d.hora ? ` (${esc(d.hora)})` : ""}</span>
+            ${c ? `<span class="nav-links">${linksNav(c)}</span>` : ""}
+          </li>`;
       }).join("");
+
       $("modal-detalle").showModal();
     }
 
-    /* ===================== Acciones: combustible ===================== */
-
     function agregarCarga() {
-      const fecha = $("fuel-fecha").value, factura = $("fuel-factura").value.trim();
-      const odometro = parseNumero($("fuel-odometro").value), monto = parseNumero($("fuel-monto").value);
-      const precio = state.config.precioLitro;
+      const fecha = $("fuel-fecha").value;
+      const factura = $("fuel-factura").value.trim();
+      const precio = parseNumero($("fuel-precio").value);
+      const odometro = parseNumero($("fuel-odometro").value);
+      const monto = parseNumero($("fuel-monto").value);
 
-      if (!esFecha(fecha)) return avisar("Selecciona una fecha para la carga.");
-      if (!factura) return avisar("Ingresa el número de factura.");
-      if (!Number.isFinite(odometro) || odometro < 0) return avisar("Ingresa un odómetro válido (solo números).");
-      if (!Number.isFinite(monto) || monto <= 0) return avisar("Ingresa un monto válido.");
-      if (!(precio > 0)) return avisar("Configura primero el valor por litro de combustible en Configuración.");
+      if (!esFecha(fecha)) {
+        return avisar("Selecciona una fecha para la carga.");
+      }
+      if (!factura) {
+        return avisar("Ingresa el número de factura.");
+      }
+      if (!Number.isFinite(precio) || precio <= 0) {
+        return avisar("Ingresa un precio por litro válido.");
+      }
+      if (!Number.isFinite(odometro) || odometro < 0) {
+        return avisar("Ingresa un odómetro válido (solo números).");
+      }
+      if (!Number.isFinite(monto) || monto <= 0) {
+        return avisar("Ingresa un monto válido.");
+      }
 
-      state.combustible.push({ id: crearId(), fecha, factura, odometro, monto, precioLitro: precio, litros: monto / precio });
-      guardar("combustible");
-      render("Carga de combustible registrada.", true);
+      const litros = monto / precio;
+
+      state.combustible.push({
+        id: crearId(),
+        fecha,
+        factura,
+        odometro,
+        monto,
+        precioLitro: precio,
+        litros
+      });
+
+      guardarUltimoPrecio(precio);
+      guardarYRender("combustible", "Carga de combustible registrada.", true);
     }
-
-    /* ===================== Acciones: clientes ===================== */
 
     function guardarClienteNuevo() {
       const nombre = $("nuevo-cliente-input").value.trim();
-      if (!nombre) return avisar("Escribe el nombre del cliente.");
+      if (!nombre) {
+        return avisar("Escribe el nombre del cliente.");
+      }
 
       const existente = activos().find(c => sameName(c.nombre, nombre));
-      if (existente) Object.assign(existente, ubicacionNueva ?? {});
-      else state.clientes.push(nuevoCliente(nombre, ubicacionNueva ?? {}));
+      if (existente) {
+        Object.assign(existente, ubicacionNueva ?? {});
+      } else {
+        state.clientes.push(nuevoCliente(nombre, ubicacionNueva ?? {}));
+      }
 
       state.clientes.sort(porNombre);
       ubicacionNueva = null;
-      guardar("clientes");
-      render(existente ? "Cliente actualizado." : "Cliente guardado.", true);
+
+      guardarYRender(
+        "clientes",
+        existente ? "Cliente actualizado." : "Cliente guardado.",
+        true
+      );
     }
 
-    // Si el cliente aparece en alguna jornada o en el borrador, se archiva para conservar el historial.
     function eliminarCliente(id) {
       const c = porId(id);
       if (!c) return;
-      const enUso = state.jornadas.some(j => j.destinos.some(d => d.clienteId === id))
-        || state.borrador.destinos.some(d => d.clienteId === id);
-      if (enUso) c.eliminado = true;
-      else state.clientes = state.clientes.filter(x => x.id !== id);
-      guardar("clientes");
-      render(enUso ? "Cliente archivado: sus jornadas anteriores lo siguen mostrando." : "Cliente eliminado.", true);
-    }
 
-    /* ===================== Acciones: genéricas ===================== */
+      const enUso =
+        state.jornadas.some(j => j.destinos.some(d => d.clienteId === id)) ||
+        state.borrador.destinos.some(d => d.clienteId === id);
+
+      if (enUso) {
+        c.eliminado = true;
+      } else {
+        state.clientes = state.clientes.filter(x => x.id !== id);
+      }
+
+      guardarYRender(
+        "clientes",
+        enUso
+          ? "Cliente archivado: sus jornadas anteriores lo siguen mostrando."
+          : "Cliente eliminado.",
+        true
+      );
+    }
 
     function quitar(clave, id, msg) {
       state[clave] = state[clave].filter(x => x.id !== id);
-      guardar(clave);
-      render(msg, true);
+      guardarYRender(clave, msg, true);
     }
-
-    /* ===================== Mapa ===================== */
 
     function initMapa() {
       if (mapa) return;
+
       mapa = L.map("mapa-selector").setView([9.9333, -84.0833], 12);
+
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "© OpenStreetMap", maxZoom: 19
+        attribution: "©️ OpenStreetMap",
+        maxZoom: 19
       }).addTo(mapa);
+
       mapa.on("click", e => fijarPin(e.latlng.lat, e.latlng.lng));
     }
 
     function fijarPin(lat, lng, etiqueta = "") {
       seleccion = { lat, lng, etiqueta };
+
       if (!marcador) {
         marcador = L.marker([lat, lng], { draggable: true }).addTo(mapa);
         marcador.on("dragend", () => {
           const p = marcador.getLatLng();
-          seleccion = { lat: p.lat, lng: p.lng, etiqueta: seleccion?.etiqueta ?? "" };
+          seleccion = {
+            lat: p.lat,
+            lng: p.lng,
+            etiqueta: seleccion?.etiqueta ?? ""
+          };
           actualizarTextoMapa();
         });
       } else {
         marcador.setLatLng([lat, lng]);
       }
+
       mapa.setView([lat, lng], Math.max(mapa.getZoom(), 15));
       actualizarTextoMapa();
     }
 
     function limpiarPin() {
       seleccion = null;
-      if (marcador) { marcador.remove(); marcador = null; }
+      if (marcador) {
+        marcador.remove();
+        marcador = null;
+      }
       actualizarTextoMapa();
     }
 
@@ -850,25 +1278,33 @@
         : "Sin punto seleccionado";
     }
 
-    // No usa GPS automáticamente: el usuario decide el punto.
     function abrirMapa(clienteId = null) {
       mapaClienteId = clienteId;
       const cli = porId(clienteId);
-      $("mapa-titulo").textContent = cli ? `Ubicación — ${cli.nombre}` : "Seleccionar ubicación del cliente";
+
+      $("mapa-titulo").textContent = cli
+        ? `Ubicación — ${cli.nombre}`
+        : "Seleccionar ubicación del cliente";
+
       $("mapa-buscar-input").value = "";
       avisar("", false, "mapa-msg");
-
       $("modal-mapa").showModal();
+
       initMapa();
       setTimeout(() => mapa.invalidateSize(), 60);
-
       limpiarPin();
+
       const previo = cli ?? ubicacionNueva;
-      if (tieneCoords(previo)) fijarPin(previo.lat, previo.lng, previo.etiqueta || ""); else usarGps();
+      if (tieneCoords(previo)) {
+        fijarPin(previo.lat, previo.lng, previo.etiqueta || "");
+      }
     }
 
     function usarGps() {
-      if (!navigator.geolocation) return avisar("Tu navegador no soporta GPS.", false, "mapa-msg");
+      if (!navigator.geolocation) {
+        return avisar("Tu navegador no soporta GPS.", false, "mapa-msg");
+      }
+
       navigator.geolocation.getCurrentPosition(
         pos => fijarPin(pos.coords.latitude, pos.coords.longitude, "Ubicación actual"),
         () => avisar("No se pudo obtener la ubicación GPS.", false, "mapa-msg"),
@@ -879,60 +1315,73 @@
     async function buscarEnMapa() {
       const q = $("mapa-buscar-input").value.trim();
       if (!q) return;
+
       try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`
+        );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
         const [hit] = await res.json();
-        if (!hit) return avisar("No se encontró ese lugar en el mapa.", false, "mapa-msg");
-        fijarPin(parseFloat(hit.lat), parseFloat(hit.lon), hit.display_name.split(",").slice(0, 2).join(","));
+        if (!hit) {
+          return avisar("No se encontró ese lugar en el mapa.", false, "mapa-msg");
+        }
+
+        fijarPin(
+          parseFloat(hit.lat),
+          parseFloat(hit.lon),
+          hit.display_name.split(",").slice(0, 2).join(",")
+        );
       } catch {
         avisar("Error al buscar en el mapa.", false, "mapa-msg");
       }
     }
 
     function confirmarMapa() {
-      if (!seleccion) return avisar("Toca el mapa o usa GPS para elegir un punto.", false, "mapa-msg");
-      $("modal-mapa").close();
-
-      const cli = porId(mapaClienteId);
-      if (cli) {
-        Object.assign(cli, { lat: seleccion.lat, lng: seleccion.lng, etiqueta: seleccion.etiqueta });
-        guardar("clientes");
-        return render(`Ubicación guardada para ${cli.nombre}.`, true);
+      if (!seleccion) {
+        return avisar("Toca el mapa o usa GPS para elegir un punto.", false, "mapa-msg");
       }
 
-      // Cliente nuevo: solo actualiza el texto para no perder lo que se escribió en el nombre.
+      $("modal-mapa").close();
+      const cli = porId(mapaClienteId);
+
+      if (cli) {
+        Object.assign(cli, {
+          lat: seleccion.lat,
+          lng: seleccion.lng,
+          etiqueta: seleccion.etiqueta
+        });
+        guardarYRender("clientes", `Ubicación guardada para ${cli.nombre}.`, true);
+        return;
+      }
+
       ubicacionNueva = { ...seleccion };
       $("client-draft-coords").textContent = textoCoords(ubicacionNueva);
     }
-
-    /* ===================== Configuración ===================== */
-
-    function guardarConfig() {
-      const km = parseNumero($("cfg-costo-km").value);
-      const litro = parseNumero($("cfg-precio-litro").value);
-      if (!Number.isFinite(km) || km < 0) return avisar("Ingresa un costo por kilómetro válido (0 o mayor).");
-      if (!Number.isFinite(litro) || litro < 0) return avisar("Ingresa un valor por litro válido (0 o mayor).");
-      state.config = { costoKm: km, precioLitro: litro };
-      guardar("config");
-      render("Configuración guardada.", true);
-    }
-
-    /* ===================== Respaldo ===================== */
 
     function exportar() {
       const payload = {
         app: "reparto_control_jornadas",
         version: APP_VERSION,
         exportedAt: new Date().toISOString(),
-        config: state.config,
+        ultimoPrecioLitro: ultimoPrecio,
         clientes: state.clientes,
         borrador: state.borrador,
         jornadas: state.jornadas,
         combustible: state.combustible
       };
-      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
-      const a = Object.assign(document.createElement("a"), { href: url, download: `reparto-respaldo-${hoy()}.json` });
+
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(payload, null, 2)], {
+          type: "application/json"
+        })
+      );
+
+      const a = Object.assign(document.createElement("a"), {
+        href: url,
+        download: `reparto-respaldo-${hoy()}.json`
+      });
+
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -946,6 +1395,7 @@
       if (!file) return;
 
       const reader = new FileReader();
+
       reader.onload = () => {
         let data;
         try {
@@ -953,36 +1403,54 @@
         } catch {
           return avisar("No se pudo leer el archivo: no es un JSON válido.");
         }
+
         if (!data || typeof data !== "object" || !Array.isArray(data.jornadas)) {
           return avisar("Archivo inválido: falta el arreglo de jornadas.");
         }
-        if (!confirm("Esto reemplazará los datos actuales de este navegador. ¿Continuar?")) return;
 
-        // Las secciones que el respaldo no trae conservan sus datos actuales.
+        if (!confirm("Esto reemplazará los datos actuales de este navegador. ¿Continuar?")) {
+          return;
+        }
+
         state = normalizar({
-          config: data.config ?? state.config,
           clientes: data.clientes ?? state.clientes,
           jornadas: data.jornadas,
           combustible: data.combustible ?? state.combustible,
           borrador: data.borrador ?? state.borrador
         });
-        guardar("config", "clientes", "jornadas", "combustible", "borrador");
+
+        let precioImportado = noNegativo(data.ultimoPrecioLitro);
+        if (!(precioImportado > 0)) {
+          precioImportado = noNegativo(data.config?.precioLitro);
+        }
+        if (!(precioImportado > 0)) {
+          precioImportado = precioDesdeCargas(state.combustible);
+        }
+        if (precioImportado > 0) {
+          guardarUltimoPrecio(precioImportado);
+        }
+
+        guardar("clientes", "jornadas", "combustible", "borrador");
+
         const descartadas = data.jornadas.length - state.jornadas.length;
         render(
-          descartadas ? `Respaldo importado. Se omitieron ${descartadas} jornada(s) inválidas.` : "Respaldo importado correctamente.",
+          descartadas
+            ? `Respaldo importado. Se omitieron ${descartadas} jornada(s) inválidas.`
+            : "Respaldo importado correctamente.",
           true
         );
       };
+
       reader.readAsText(file);
     }
-
-    /* ===================== Eventos ===================== */
 
     function onClick(e) {
       const el = e.target.closest("[data-action]");
       if (!el) return;
+
       const { action, id } = el.dataset;
       const idx = Number(el.dataset.idx);
+
       const acciones = {
         "abrir-jornada": () => abrirDetalle(id),
         "del-jornada": () => quitar("jornadas", id, "Jornada eliminada."),
@@ -990,6 +1458,8 @@
         "add-destino": agregarDestino,
         "quitar-destino": () => quitarDestino(idx),
         "nav-destino": () => navDestino(idx),
+        "abrir-selector-clientes": abrirSelectorClientes,
+        "seleccionar-cliente": () => seleccionarCliente(id),
         "add-carga": agregarCarga,
         "del-carga": () => quitar("combustible", id, "Carga eliminada."),
         "mapa-cliente": () => abrirMapa(id),
@@ -997,17 +1467,19 @@
         "del-cliente": () => eliminarCliente(id),
         "add-cliente": guardarClienteNuevo
       };
+
       acciones[action]?.();
     }
 
     function onInput(e) {
       const t = e.target;
       const campo = t.dataset.field;
+
       if (campo === "odoInicial" || campo === "odoFinal") {
         state.borrador[campo] = t.value;
         guardarBorradorDiferido();
         actualizarPreviewKm();
-      } else if (t.id === "fuel-monto") {
+      } else if (t.id === "fuel-monto" || t.id === "fuel-precio") {
         actualizarPreviewLitros();
       }
     }
@@ -1019,11 +1491,11 @@
       }
     }
 
-    // Enter en los campos de texto (no en el teclado numérico, que no tiene Enter).
     const ENTER = {
       "in-destino-extra": agregarDestino,
       "nuevo-cliente-input": guardarClienteNuevo,
       "fuel-factura": agregarCarga,
+      "fuel-precio": agregarCarga,
       "fuel-odometro": agregarCarga,
       "fuel-monto": agregarCarga
     };
@@ -1035,16 +1507,20 @@
       }
     }
 
-    /* ===================== Inicio ===================== */
-
     function init() {
+      ultimoPrecio = leerUltimoPrecio();
+
       state = normalizar({
-        config: leer(KEYS.config, {}),
         clientes: leer(KEYS.clientes, []),
         jornadas: leer(KEYS.jornadas, []),
         combustible: leer(KEYS.combustible, []),
         borrador: leer(KEYS.borrador, null)
       });
+
+      if (!(ultimoPrecio > 0)) {
+        const desdeCargas = precioDesdeCargas(state.combustible);
+        if (desdeCargas > 0) guardarUltimoPrecio(desdeCargas);
+      }
 
       const c = document.querySelector(".container");
       c.addEventListener("click", onClick);
@@ -1052,10 +1528,19 @@
       c.addEventListener("change", onChange);
       c.addEventListener("keydown", onKeydown);
 
-      document.querySelectorAll(".btn-tab").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
-      document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
+      $("lista-clientes-selector").addEventListener("click", onClick);
+      $("buscar-cliente-selector").addEventListener("input", () => {
+        renderListaClientesSelector();
+      });
 
-      $("btn-guardar-config").addEventListener("click", guardarConfig);
+      document.querySelectorAll(".btn-tab").forEach(b =>
+        b.addEventListener("click", () => setTab(b.dataset.tab))
+      );
+
+      document.querySelectorAll("[data-close]").forEach(b =>
+        b.addEventListener("click", () => b.closest("dialog").close())
+      );
+
       $("btn-exportar").addEventListener("click", exportar);
       $("btn-importar").addEventListener("click", () => $("input-importar").click());
       $("input-importar").addEventListener("change", importar);
@@ -1063,11 +1548,18 @@
       $("btn-mapa-buscar").addEventListener("click", buscarEnMapa);
       $("btn-mapa-gps").addEventListener("click", usarGps);
       $("btn-mapa-confirmar").addEventListener("click", confirmarMapa);
+
       $("mapa-buscar-input").addEventListener("keydown", e => {
-        if (e.key === "Enter") { e.preventDefault(); buscarEnMapa(); }
+        if (e.key === "Enter") {
+          e.preventDefault();
+          buscarEnMapa();
+        }
       });
 
-      window.addEventListener("pagehide", () => { clearTimeout(tBorrador); guardar("borrador"); });
+      window.addEventListener("pagehide", () => {
+        clearTimeout(tBorrador);
+        guardar("borrador");
+      });
 
       setTab("jornadas");
     }
